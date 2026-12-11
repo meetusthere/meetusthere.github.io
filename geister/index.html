@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ghost Detector – Dein Handy sieht sie.</title>
+<meta name="description" content="Halt dein Handy in die dunkle Ecke. Ghost Detector zeigt dir, was dort steht – live im echten Raum. AR-Grusel-App, bald im Store.">
+<meta property="og:title" content="Ghost Detector – Dein Handy sieht sie.">
+<meta property="og:description" content="Nicht hinter dich schauen. Durchs Handy schon. 👀">
+<meta property="og:image" content="https://meetusthere.github.io/geister/hero-poster.jpg">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#050505">
+<link rel="icon" href="daemon.jpg">
+<style>
+:root{--rot:#ff3b2f;--gruen:#b9f5d0;--grau:#8a8a8a;--bg:#050505}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#eaeaea;background:var(--bg);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.rauschen{pointer-events:none;position:fixed;inset:-50%;z-index:50;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:korn 1s steps(6) infinite}
+@keyframes korn{0%{transform:translate(0,0)}20%{transform:translate(-5%,3%)}40%{transform:translate(4%,-6%)}60%{transform:translate(-3%,5%)}80%{transform:translate(6%,2%)}100%{transform:translate(0,0)}}
+.sprache{position:fixed;top:14px;right:14px;z-index:60;display:flex;gap:2px;background:rgba(0,0,0,.55);border:1px solid #333;border-radius:20px;padding:3px;backdrop-filter:blur(6px)}
+.sprache button{background:none;border:0;color:#999;font:600 12px system-ui;padding:6px 10px;border-radius:16px;cursor:pointer;letter-spacing:.08em}
+.sprache button.an{background:#eaeaea;color:#000}
+
+/* HERO */
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:0 22px 42px;overflow:hidden}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.55) contrast(1.15) saturate(.9);z-index:0}
+.hero::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(5,5,5,.2) 0%,rgba(5,5,5,0) 30%,rgba(5,5,5,.6) 62%,var(--bg) 100%),repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
+.hero>*{position:relative;z-index:2}
+.rec{position:absolute;top:18px;left:18px;z-index:3;display:flex;align-items:center;gap:8px;font:600 12px ui-monospace,Consolas,monospace;letter-spacing:.15em;color:#ddd}
+.rec i{width:10px;height:10px;border-radius:50%;background:var(--rot);box-shadow:0 0 12px var(--rot);animation:blink 1.2s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.titel{font-family:Impact,"Arial Narrow Bold","Oswald",sans-serif;font-size:clamp(54px,15vw,148px);line-height:.88;letter-spacing:-.01em;text-transform:uppercase;position:relative}
+.titel span{display:block}
+.glitch{position:relative}
+.glitch::before,.glitch::after{content:attr(data-t);position:absolute;inset:0;opacity:.8}
+.glitch::before{color:var(--rot);transform:translate(-3px,0);clip-path:inset(0 0 60% 0);animation:g1 3.2s infinite steps(1)}
+.glitch::after{color:#38f0ff;transform:translate(3px,0);clip-path:inset(55% 0 0 0);animation:g2 2.7s infinite steps(1)}
+@keyframes g1{0%,88%,100%{transform:translate(0);opacity:0}90%{transform:translate(-6px,-2px);opacity:.9}94%{transform:translate(4px,1px);opacity:.9}}
+@keyframes g2{0%,84%,100%{transform:translate(0);opacity:0}86%{transform:translate(6px,2px);opacity:.8}91%{transform:translate(-4px,-1px);opacity:.8}}
+.hook{margin-top:18px;font-size:clamp(20px,5.4vw,30px);font-weight:700;line-height:1.2;max-width:16em}
+.hook em{font-style:normal;color:var(--rot)}
+.unter{margin-top:10px;color:#b5b5b5;font-size:15px;max-width:30em}
+.knoepfe{margin-top:26px;display:flex;flex-wrap:wrap;gap:10px}
+.knopf{display:inline-flex;align-items:center;gap:8px;padding:14px 20px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none;transition:transform .15s,background .15s}
+.knopf:active{transform:scale(.96)}
+.knopf.voll{background:#f2f2f2;color:#000}
+.knopf.voll:hover{background:#fff}
+.knopf.rand{border:1px solid #444;color:#eee;background:rgba(0,0,0,.35);backdrop-filter:blur(6px)}
+.knopf svg{width:18px;height:18px;fill:currentColor}
+.runter{margin-top:34px;font:600 11px ui-monospace,Consolas,monospace;letter-spacing:.3em;color:#777;text-align:center;animation:atem 2.4s ease-in-out infinite}
+@keyframes atem{50%{opacity:.35;transform:translateY(4px)}}
+
+/* MESSGERAET */
+.messer{margin:0 auto;max-width:520px;padding:70px 22px 30px;text-align:center}
+.messer svg{width:100%;max-width:360px}
+.werte{margin-top:8px;font:500 13px ui-monospace,Consolas,monospace;color:var(--gruen);opacity:.85;letter-spacing:.04em}
+.status{margin-top:14px;font:700 13px ui-monospace,Consolas,monospace;letter-spacing:.25em;color:#666;transition:color .2s}
+.status.alarm{color:var(--rot);text-shadow:0 0 14px rgba(255,59,47,.6)}
+
+/* TASCHENLAMPE */
+.lampe{position:relative;height:110svh;max-height:980px;margin-top:40px;overflow:hidden;cursor:none;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.lampe .bild{position:absolute;inset:0;background:#000 url(reveal.jpg) center/cover no-repeat;filter:brightness(.95) contrast(1.15);
+  -webkit-mask-image:radial-gradient(circle var(--r,130px) at var(--x,50%) var(--y,40%),#000 0%,rgba(0,0,0,.85) 40%,transparent 100%);
+          mask-image:radial-gradient(circle var(--r,130px) at var(--x,50%) var(--y,40%),#000 0%,rgba(0,0,0,.85) 40%,transparent 100%)}
+.lampe .blitz{position:absolute;inset:0;background:#000 url(reveal.jpg) center/cover no-repeat;opacity:0;filter:brightness(.6) contrast(1.4);pointer-events:none}
+.lampe .blitz.an{animation:blitz .5s linear}
+@keyframes blitz{0%{opacity:0}8%{opacity:.55}14%{opacity:0}22%{opacity:.35}30%,100%{opacity:0}}
+.lampe .text{position:absolute;left:0;right:0;top:36px;text-align:center;padding:0 22px;z-index:2;pointer-events:none}
+.lampe h2{font-family:Impact,"Arial Narrow Bold",sans-serif;text-transform:uppercase;font-size:clamp(34px,9vw,64px);line-height:.95;font-weight:400}
+.lampe p{margin-top:10px;color:#9a9a9a;font-size:15px}
+.lampe .gesehen{position:absolute;left:0;right:0;bottom:46px;text-align:center;font:700 clamp(22px,6vw,34px) system-ui;color:var(--rot);opacity:0;transition:opacity .6s;pointer-events:none;text-shadow:0 0 20px rgba(255,59,47,.5)}
+.lampe.erwischt .gesehen{opacity:1}
+.lampe.erwischt{animation:wackel .35s 2}
+@keyframes wackel{25%{transform:translate(-4px,2px)}50%{transform:translate(3px,-3px)}75%{transform:translate(-2px,-1px)}}
+
+/* SCHRITTE */
+.schritte{max-width:1080px;margin:0 auto;padding:90px 22px 30px}
+.etikett{font:700 12px ui-monospace,Consolas,monospace;letter-spacing:.3em;color:var(--rot);text-transform:uppercase}
+.schritte h2,.naechte h2,.ja h2{margin-top:10px;font-family:Impact,"Arial Narrow Bold",sans-serif;text-transform:uppercase;font-weight:400;font-size:clamp(36px,8vw,72px);line-height:.95}
+.karten{margin-top:34px;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.karte{position:relative;padding:26px 22px 24px;border:1px solid #1f1f1f;border-radius:22px;background:linear-gradient(160deg,#111 0%,#070707 100%);overflow:hidden}
+.karte b{font:700 12px ui-monospace,Consolas,monospace;color:#555;letter-spacing:.2em}
+.karte h3{margin-top:12px;font-size:22px;line-height:1.15}
+.karte p{margin-top:8px;color:#9d9d9d;font-size:15px;line-height:1.5}
+.karte::after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:radial-gradient(rgba(255,59,47,.18),transparent 70%)}
+
+/* 12 NAECHTE */
+.naechte{max-width:1080px;margin:0 auto;padding:90px 22px 20px}
+.uhr{margin-top:26px;display:flex;gap:10px}
+.uhr div{flex:1;max-width:120px;padding:18px 6px;border:1px solid #222;border-radius:18px;text-align:center;background:#0b0b0b}
+.uhr strong{display:block;font:400 clamp(34px,9vw,54px) Impact,"Arial Narrow Bold",sans-serif}
+.uhr span{font:600 11px ui-monospace,Consolas,monospace;color:#777;letter-spacing:.2em;text-transform:uppercase}
+.naechte p{margin-top:18px;color:#9d9d9d;max-width:34em;line-height:1.55}
+.reihe{margin-top:22px;display:flex;gap:6px;flex-wrap:wrap}
+.reihe i{width:26px;height:26px;border-radius:50%;border:1px solid #333;display:grid;place-items:center;font:600 10px ui-monospace,monospace;color:#666;font-style:normal}
+.reihe i.da{border-color:var(--rot);color:#fff;background:rgba(255,59,47,.25)}
+
+/* JA */
+.ja{max-width:1080px;margin:0 auto;padding:110px 22px 80px;text-align:center}
+.ja h2{font-size:clamp(46px,12vw,110px)}
+.ja h2 em{font-style:normal;color:var(--rot);display:inline-block;animation:puls 1.8s ease-in-out infinite}
+@keyframes puls{50%{text-shadow:0 0 30px rgba(255,59,47,.7)}}
+.ja p{margin:16px auto 0;color:#a5a5a5;max-width:30em;line-height:1.55}
+.ja .knoepfe{justify-content:center}
+.profil{margin:40px auto 0;display:inline-flex;align-items:center;gap:14px;padding:10px 18px 10px 10px;border:1px solid #222;border-radius:999px;background:#0b0b0b;text-decoration:none}
+.profil img{width:46px;height:46px;border-radius:50%}
+.profil b{display:block;font-size:15px}
+.profil span{font-size:13px;color:#888}
+footer{border-top:1px solid #151515;padding:30px 22px 50px;text-align:center;color:#666;font-size:13px;line-height:1.7}
+footer a{color:#888}
+@media (min-width:900px){.hero{padding:0 7vw 60px}.hero .knoepfe{max-width:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="rauschen"></div>
+<div class="sprache" role="group" aria-label="Sprache"><button data-l="de">DE</button><button data-l="en">EN</button></div>
+
+<header class="hero">
+  <video autoplay muted loop playsinline preload="auto" poster="hero-poster.jpg"><source src="hero.mp4" type="video/mp4"></video>
+  <div class="rec"><i></i><span data-de="LIVE · KAMERA 1" data-en="LIVE · CAM 1"></span></div>
+  <h1 class="titel"><span class="glitch" data-t="Ghost">Ghost</span><span class="glitch" data-t="Detector">Detector</span></h1>
+  <p class="hook" data-de="Nicht hinter dich schauen. <em>Durchs Handy schon.</em>" data-en="Don't look behind you. <em>Look through your phone.</em>"></p>
+  <p class="unter" data-de="Halt die Kamera in dein Zimmer. Was dann dasteht, steht direkt vor dir – hinter deinen Möbeln, auf deinem Boden." data-en="Point the camera at your room. Whatever shows up stands right in front of you – behind your furniture, on your floor."></p>
+  <div class="knoepfe">
+    <a class="knopf voll" href="https://www.tiktok.com/@ghostdetectorapp" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.8 5.8 0 1 0 4.9 5.7V9.1a7.4 7.4 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.2-1.6z"/></svg><span data-de="Auf TikTok ansehen" data-en="Watch on TikTok"></span></a>
+    <a class="knopf rand" href="#ja" data-de="Wann kommt die App?" data-en="When is it out?"></a>
+  </div>
+  <div class="runter" data-de="RUNTER, WENN DU DICH TRAUST" data-en="SCROLL IF YOU DARE"></div>
+</header>
+
+<section class="messer" aria-label="Messgerät">
+  <svg viewBox="0 0 300 170" aria-hidden="true">
+    <g id="skala"></g>
+    <line id="nadel" x1="150" y1="150" x2="150" y2="34" stroke="#ff3b2f" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="150" cy="150" r="7" fill="#ff3b2f"/>
+  </svg>
+  <div class="werte" id="werte">FELD 187,3 µT · PEGEL −64 dB · LICHT 0 lx</div>
+  <div class="status" id="status" data-de="KEINE ANOMALIE" data-en="NO ANOMALY"></div>
+</section>
+
+<section class="lampe" id="lampe" aria-label="Taschenlampe">
+  <div class="blitz" id="blitz"></div><div class="bild"></div>
+  <div class="text">
+    <h2 data-de="Leuchte in die Ecke." data-en="Light up the corner."></h2>
+    <p data-de="Finger übers Bild ziehen – oder die Maus. Langsam." data-en="Drag your finger across – or your mouse. Slowly."></p>
+  </div>
+  <div class="gesehen" data-de="Sie hat dich gesehen." data-en="She saw you."></div>
+</section>
+
+<section class="schritte">
+  <div class="etikett" data-de="So läuft's" data-en="How it works"></div>
+  <h2 data-de="Drei Sekunden bis zum Schreck." data-en="Three seconds to scared."></h2>
+  <div class="karten">
+    <div class="karte"><b>01</b><h3 data-de="Kamera an. Licht aus." data-en="Camera on. Lights off."></h3><p data-de="Nachtsicht oder Bannlicht – die App verwandelt dein Handy in ein Geister-Messgerät." data-en="Night vision or banishing light – your phone turns into a ghost meter."></p></div>
+    <div class="karte"><b>02</b><h3 data-de="Die Nadel schlägt aus." data-en="The needle spikes."></h3><p data-de="Magnetfeld, Luftdruck, Geräusche: Dein Handy misst echt mit. Dann wird es still." data-en="Magnetic field, pressure, sound: your phone really measures. Then it goes quiet."></p></div>
+    <div class="karte"><b>03</b><h3 data-de="Sie steht im Raum." data-en="It's in the room."></h3><p data-de="Hinter deinem Sofa, in deinem Flur, an deinem Fenster. Kein Video – sie steht in deinem echten Zimmer." data-en="Behind your couch, in your hallway, at your window. Not a video – it's in your actual room."></p></div>
+  </div>
+</section>
+
+<section class="naechte">
+  <div class="etikett" data-de="Ab 25. Dezember" data-en="From December 25"></div>
+  <h2 data-de="12 Nächte. 12 Geister." data-en="12 nights. 12 ghosts."></h2>
+  <div class="uhr" id="uhr"><div><strong id="t">–</strong><span data-de="Tage" data-en="days"></span></div><div><strong id="h">–</strong><span data-de="Std" data-en="hrs"></span></div><div><strong id="m">–</strong><span data-de="Min" data-en="min"></span></div></div>
+  <p data-de="Zwischen den Jahren ist es am dunkelsten. Dann tauchen sie auf @ghostdetectorapp auf, immer um 21 Uhr. Echte Wohnungen, echte Handykamera, live aus der App." data-en="The darkest nights of the year. That is when they show up on @ghostdetectorapp, always at 9 pm. Real homes, real phone camera, live from the app."></p>
+  <div class="reihe" id="reihe"></div>
+</section>
+
+<section class="ja" id="ja">
+  <div class="etikett" data-de="Noch nicht im Store" data-en="Not in stores yet"></div>
+  <h2 data-de="Sollen wir ihn <em>rausbringen?</em>" data-en="Should we <em>release it?</em>"></h2>
+  <p data-de="Die App läuft schon – auf unseren Handys. Ob sie in den Store kommt, entscheidest du: Folg uns und schreib JA unter ein Video." data-en="The app already works – on our phones. Whether it hits the store is up to you: follow us and comment YES."></p>
+  <div class="knoepfe">
+    <a class="knopf voll" href="https://www.tiktok.com/@ghostdetectorapp" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.8 5.8 0 1 0 4.9 5.7V9.1a7.4 7.4 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.2-1.6z"/></svg>TikTok</a>
+    <a class="knopf rand" href="https://www.youtube.com/@ghostdetectorapp" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15V9l5.8 3-5.8 3z"/></svg>YouTube</a>
+    <a class="knopf rand" href="https://www.instagram.com/ghostdetectorapp/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" style="fill:currentColor;stroke:none"/></svg>Instagram</a>
+  </div>
+  <a class="profil" href="https://www.tiktok.com/@ghostdetectorapp" target="_blank" rel="noopener"><img src="daemon.jpg" alt=""><div><b>Ghost Detector</b><span>@ghostdetectorapp</span></div></a>
+</section>
+
+<footer>
+  <div data-de="Reine Unterhaltung. Ghost Detector erkennt keine echten Geister. Alles läuft auf deinem Handy – nichts wird aufgenommen oder verschickt." data-en="Just for fun. Ghost Detector does not detect real ghosts. Everything runs on your phone – nothing is recorded or sent."></div>
+  <div style="margin-top:10px"><a href="../impressum.html">Impressum</a> · <a href="../datenschutz.html" data-de="Datenschutz" data-en="Privacy"></a> · kontakt@wemanage.de</div>
+</footer>
+
+<script>
+(function(){
+  // Sprache
+  var knoepfe=document.querySelectorAll('.sprache button');
+  function setze(l){
+    document.documentElement.lang=l;
+    document.querySelectorAll('[data-'+l+']').forEach(function(e){e.innerHTML=e.getAttribute('data-'+l)});
+    knoepfe.forEach(function(b){b.classList.toggle('an',b.dataset.l===l)});
+    try{localStorage.setItem('gd-sprache',l)}catch(e){}
+    aktuelleSprache=l; uhr();
+  }
+  var aktuelleSprache='de';
+  var start=(function(){try{return localStorage.getItem('gd-sprache')}catch(e){return null}})()||((navigator.language||'de').toLowerCase().indexOf('de')===0?'de':'en');
+  knoepfe.forEach(function(b){b.onclick=function(){setze(b.dataset.l)}});
+
+  // Skala
+  var g=document.getElementById('skala'),s='';
+  for(var i=0;i<=30;i++){var a=Math.PI*(1-i/30),lang=i%5===0?18:10,r1=120,r2=r1-lang;
+    var x1=150+r1*Math.cos(a),y1=150-r1*Math.sin(a),x2=150+r2*Math.cos(a),y2=150-r2*Math.sin(a);
+    s+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="'+(i>23?'#ff3b2f':'#b9f5d0')+'" stroke-width="'+(i%5===0?3:2)+'" stroke-linecap="round" opacity=".85"/>'}
+  g.innerHTML=s;
+
+  // Nadel
+  var nadel=document.getElementById('nadel'),werte=document.getElementById('werte'),status=document.getElementById('status');
+  var wert=0.25,ziel=0.25,alarm=0;
+  function tick(){
+    if(Math.random()<0.02){ziel=0.82+Math.random()*0.16;alarm=60}
+    else if(alarm>0){alarm--; if(alarm===0) ziel=0.18+Math.random()*0.2}
+    else if(Math.random()<0.08){ziel=0.15+Math.random()*0.25}
+    wert+=(ziel-wert)*0.12+(Math.random()-0.5)*0.02;
+    var grad=-90+wert*180;
+    nadel.setAttribute('transform','rotate('+grad.toFixed(1)+' 150 150)');
+    var feld=(170+wert*90+Math.random()*2).toFixed(1).replace('.',','),pegel=Math.round(-78+wert*40);
+    werte.textContent='FELD '+feld+' µT · PEGEL '+pegel+' dB · LICHT 0 lx';
+    var hoch=wert>0.7;
+    status.classList.toggle('alarm',hoch);
+    status.textContent=hoch?(aktuelleSprache==='de'?'⚠ ANOMALIE ERKANNT':'⚠ ANOMALY DETECTED'):(aktuelleSprache==='de'?'KEINE ANOMALIE':'NO ANOMALY');
+    requestAnimationFrame(tick);
+  }
+
+  // Taschenlampe
+  var lampe=document.getElementById('lampe'),erwischt=false,gezeigt=0;
+  function leuchte(cx,cy){
+    var r=lampe.getBoundingClientRect(),x=cx-r.left,y=cy-r.top;
+    lampe.style.setProperty('--x',x+'px');lampe.style.setProperty('--y',y+'px');
+    // Gesicht liegt etwa bei 45% / 58% des Bildes
+    var dx=x/r.width-0.45,dy=y/r.height-0.56;
+    if(Math.sqrt(dx*dx+dy*dy)<0.12){gezeigt++; if(gezeigt>25&&!erwischt){erwischt=true;lampe.classList.add('erwischt');if(navigator.vibrate)navigator.vibrate([60,40,120])}}
+  }
+  lampe.addEventListener('pointermove',function(e){leuchte(e.clientX,e.clientY)});
+  lampe.addEventListener('touchmove',function(e){var t=e.touches[0];leuchte(t.clientX,t.clientY)},{passive:true});
+  lampe.addEventListener('pointerleave',function(){lampe.style.setProperty('--x','-300px')});
+  var blitz=document.getElementById('blitz');setInterval(function(){if(!erwischt){blitz.classList.remove('an');void blitz.offsetWidth;blitz.classList.add('an')}},6500);
+  lampe.style.setProperty('--x','30%');lampe.style.setProperty('--y','30%');
+
+  // Countdown bis 25.12.2026 21:00 (Berlin, UTC+1)
+  var ziel25=Date.UTC(2026,11,25,20,0,0);
+  function uhr(){
+    var d=Math.max(0,ziel25-Date.now()),t=Math.floor(d/864e5),h=Math.floor(d/36e5)%24,m=Math.floor(d/6e4)%60;
+    document.getElementById('t').textContent=t;document.getElementById('h').textContent=h;document.getElementById('m').textContent=m;
+    var nacht=d>0?0:Math.min(12,Math.floor((Date.now()-ziel25)/864e5)+1),rh='';
+    for(var i=1;i<=12;i++) rh+='<i class="'+(i<=nacht?'da':'')+'">'+i+'</i>';
+    document.getElementById('reihe').innerHTML=rh;
+  }
+  setInterval(uhr,30000);
+  setze(start);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
