@@ -70,7 +70,7 @@ a{color:inherit}
 .lampe .text{position:absolute;left:0;right:0;top:36px;text-align:center;padding:0 22px;z-index:2;pointer-events:none}
 .lampe h2{font-family:Impact,"Arial Narrow Bold",sans-serif;text-transform:uppercase;font-size:clamp(34px,9vw,64px);line-height:.95;font-weight:400}
 .lampe p{margin-top:10px;color:#9a9a9a;font-size:15px}
-.lampe .gesehen{position:absolute;left:0;right:0;bottom:46px;text-align:center;font:700 clamp(22px,6vw,34px) system-ui;color:var(--rot);opacity:0;transition:opacity .6s;pointer-events:none;text-shadow:0 0 20px rgba(255,59,47,.5)}
+.lampe .gesehen{position:absolute;left:0;right:0;top:calc(var(--y,60%) + 150px);text-align:center;font:700 clamp(22px,6vw,34px) system-ui;color:var(--rot);opacity:0;transition:opacity .6s;pointer-events:none;text-shadow:0 0 20px rgba(255,59,47,.5)}
 .lampe.erwischt .gesehen{opacity:1}
 .lampe.erwischt{animation:wackel .35s 2}
 @keyframes wackel{25%{transform:translate(-4px,2px)}50%{transform:translate(3px,-3px)}75%{transform:translate(-2px,-1px)}}
